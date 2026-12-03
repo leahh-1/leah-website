@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><title>LSP Support Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
+<style>
+:root{--bg:#04060f;--card:#0d1527;--tx:#f1f5f9;--mu:#8a97b2;--ac:#6366f1;--acs:#1a2247;--bd:#1c2840;--wn:#3a3216;--wt:#f0d77a;--ok:#14301f;--okt:#7fdca1;--er:#3b1a1a;--ert:#f4a1a1;--lb:#93b4ee;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(180deg,#151d30,#0e1524);border-bottom:1px solid #26314a;color:#fff;padding:18px max(16px,calc((100% - 720px)/2 + 16px)) 16px}
+header h1{margin:0;font-size:24px;font-weight:700;line-height:1.2}
+header p{margin:8px 0 0;display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#b4bdd6}
+header p i{display:block;width:26px;height:2px;background:#5b6cff;flex:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.acct{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.who{font-size:12px;color:#b4bdd6}.so{background:transparent;border:1px solid #2a3a5c;color:#dbe4f5;border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}.so:hover{border-color:#5b6cff}
+
+.note{background:var(--wn);color:var(--wt);padding:8px 12px;border-radius:8px;font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.sm{font-size:13px;color:var(--mu)}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;min-height:40px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.big{min-height:56px;font-size:18px;font-weight:600;flex:1 1 140px}.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.yes{background:var(--ok);color:var(--okt);border-color:var(--okt)}.no{background:var(--er);color:var(--ert);border-color:var(--ert)}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--ac)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--acs);color:var(--ac);margin:2px 4px 2px 0}.tag.w{background:var(--wn);color:var(--wt)}.tag.e{background:var(--er);color:var(--ert)}.tag.o{background:var(--ok);color:var(--okt)}
+.q{font-size:20px;margin:8px 0}.int{background:var(--bg);border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:10px 0}
+li.g{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap}ul{list-style:none;padding:0;margin:0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--bd);padding:6px;text-align:left;vertical-align:top}.scroll{overflow-x:auto}
+
+
+
+/* ---- timeline steps (design only) ---- */
+.tl{display:flex;flex-direction:column;margin-top:14px}
+.st{display:grid;grid-template-columns:44px 1fr;gap:14px;margin-bottom:16px}
+.rail{position:relative}.rail::after{content:"";position:absolute;left:50%;top:44px;bottom:-16px;width:2px;background:var(--bd);transform:translateX(-50%)}.st:last-child .rail::after{display:none}
+.dot{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;margin:0 auto;box-shadow:0 0 0 5px var(--bg);position:relative;z-index:1}
+.st.act .dot{background:#d98a00;border-radius:12px}
+.card.sc{border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(20,40,90,.05);border-left:4px solid var(--ac);margin:0}
+.st.act .card.sc{border-left-color:#d98a00}
+.card.sc>.sm{margin-top:6px}
+@media(max-width:560px){.st{grid-template-columns:32px 1fr;gap:10px}.dot{width:32px;height:32px;font-size:13px}.rail::after{top:36px}.card.sc{padding:14px}}
+/* ---- answer buttons: outline -> solid on hover, color by meaning ---- */
+button.big{--c:#007bff;--t:#007bff;--fc:#fff;--ring:rgba(0,123,255,.5);
+ color:var(--t);background:transparent;border:1px solid var(--c);border-radius:.25rem;padding:.5rem 1rem;font-size:1.15rem;font-weight:400;line-height:1.5;min-height:0;text-align:center;
+ transition:color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;animation:none;box-shadow:none}
+button.big::before,button.big::after{content:none}
+button.big:hover,button.big:focus-visible,button.big:active{color:var(--fc);background:var(--c);border-color:var(--c);transform:none;filter:none}
+button.big:focus-visible{outline:0;box-shadow:0 0 0 .2rem var(--ring)}
+button.big:active{filter:brightness(.9);box-shadow:inset 0 3px 5px rgba(0,0,0,.15)}
+button.big.yes{--c:#28a745;--t:#1e7e34;--ring:rgba(40,167,69,.5)}
+button.big.no{--c:#dc3545;--t:#c82333;--ring:rgba(220,53,69,.5)}
+button.big.done{--c:#ffc107;--t:#946c00;--fc:#212529;--ring:rgba(255,193,7,.5)}
+.row button.big.opt:nth-child(3n+2){--c:#17a2b8;--t:#117a8b;--ring:rgba(23,162,184,.5)}
+.row button.big.opt:nth-child(3n){--c:#6c757d;--t:#545b62;--ring:rgba(108,117,125,.5)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.big:not(:hover):not(:focus-visible):not(:active){color:var(--c)}}
+:root[data-theme=dark] button.big:not(:hover):not(:focus-visible):not(:active){color:var(--c)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.trow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.bot button{font-size:13px;min-height:32px;padding:4px 12px}.unk{font-size:14px;min-height:36px;color:var(--mu)}
+.th{display:flex;align-items:center;gap:6px}.th h2{margin:8px 0}.bk{background:none;border:0;color:var(--ac);display:inline-flex;align-items:center;justify-content:center;padding:0 6px;min-height:44px;min-width:36px}.bk:hover{background:var(--acs)}
+
+/* ---- technical guide button ---- */
+.tg{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;padding:10px 20px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(135deg,#1f2b6e,#363c9e);color:#e8ecff;font-weight:600;letter-spacing:.02em;box-shadow:0 2px 8px -4px rgba(0,0,0,.6);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.tg svg{flex:none}.tg .ar{transition:transform .25s ease}
+.tg::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.12),transparent);transform:skewX(-20deg);transition:left .6s ease;pointer-events:none}
+.tg:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.22);box-shadow:0 6px 14px -8px rgba(99,102,241,.6)}
+.tg:hover::after{left:120%}.tg:hover .ar{transform:translateX(4px)}
+.tg:active{transform:translateY(0) scale(.98)}
+@media(prefers-reduced-motion:reduce){.tg,.tg::after,.tg .ar{transition:none}.tg:hover{transform:none}}
+
+/* ---- minimal layout: category dropdown (left) | issue dropdown (right), aligned, full width ---- */
+.app{max-width:720px;margin:0 auto;padding:20px 16px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:end;margin-bottom:24px}
+.pick .fld{display:flex;flex-direction:column;min-width:0}
+.pick label{display:block;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--lb);margin-bottom:10px}
+.pick select{width:100%;height:52px;background-color:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;font:inherit;font-size:16px;padding:0 44px 0 16px;appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a97b2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.pick select:hover{border-color:var(--ac)}
+.pick select option{background:#0d1527;color:#f1f5f9}
+#m{min-width:0}
+@media(max-width:640px){.pick{grid-template-columns:1fr;gap:14px}}
+.gh{margin:4px 0 14px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--lb)}
+.st.dn .dot{background:#1e7e34}.st.dn .card.sc{border-left-color:#1e7e34}
+.ansr{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.st .q{font-size:18px}
+.ch{font-size:13px;min-height:30px;padding:3px 12px;border-radius:999px;background:transparent;border:1px solid var(--bd);color:var(--mu);line-height:1.3}
+.ch:hover{border-color:var(--ac);color:var(--tx)}
+.ch.sel{cursor:default;color:#fff;background:var(--ac);border-color:var(--ac)}
+.ch.sel.o{background:#1e7e34;border-color:#1e7e34}.ch.sel.e{background:#c82333;border-color:#c82333}
+.trow{flex-wrap:nowrap;align-items:center}.trow .th{flex:1 1 auto;min-width:0}.trow .th h2{font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.tg{flex:none;white-space:nowrap;padding:6px 14px;min-height:36px;gap:6px;font-size:13px}.tg svg{width:15px;height:15px}
+.srch2{position:relative;margin-bottom:22px}
+.srch2 .si{position:absolute;left:20px;top:26px;transform:translateY(-50%);color:var(--mu);pointer-events:none;transition:color .15s}
+.srch2:focus-within .si{color:var(--ac)}
+.srch2 input{width:100%;height:52px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;padding:0 52px 0 52px;transition:border-color .15s,box-shadow .15s}
+.srch2 input::placeholder{color:#6b7690}
+.srch2 input::-webkit-search-cancel-button{display:none}
+.srch2 input:focus,.srch2 input:focus-visible{outline:0;border-color:var(--ac);box-shadow:0 0 0 4px rgba(99,102,241,.18)}
+.sx{position:absolute;right:9px;top:8px;width:36px;height:36px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mu);font-size:22px;line-height:1}
+.sx:hover{background:var(--acs);color:var(--tx)}
+.sres{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:20;background:#0d1527;border:1px solid var(--bd);border-radius:18px;box-shadow:0 18px 40px -16px rgba(0,0,0,.75);max-height:340px;overflow:auto;padding:6px}
+.sr{display:block;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:10px 14px;min-height:0;color:var(--tx);font-weight:600}
+.sr:hover,.sr.on{background:var(--acs)}
+.sr small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mu)}
+.sres mark{background:none;color:var(--lb);font-weight:700}
+.ct{display:inline;font-size:12px;font-weight:400;padding:0;background:none;color:var(--tx);opacity:.55}.ct+.ct::before{content:"·";margin:0 7px}.sr small .ct+.w::before{content:"·";margin:0 7px}
+.sr small .w{color:var(--mu)}
+.sn{padding:12px 14px;font-size:14px;color:var(--mu)}
+.rdiv{display:flex;align-items:center;gap:14px;margin:36px 0 20px;color:var(--lb);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+.rdiv::before,.rdiv::after{content:"";flex:1;height:1px;background:var(--bd)}
+.rcard{background:var(--card);border:1px solid var(--bd);border-top:3px solid var(--ac);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
+.rcard.o{border-top-color:#1e7e34}.rcard.e{border-top-color:#c82333}.rcard.w{border-top-color:#d98a00}
+.rcard p{margin:6px 0}
+/* result node: bordered check marker on the rail, summary card in the step column */
+.st.res{margin-bottom:0}
+.st.res .resc{min-width:0}
+.st.res .rdiv{margin:22px 0 14px}
+.st:has(+.st.res) .rail::after{display:none}
+.st.res .rcard{margin:0;min-width:0;border:1px solid #2a3552;border-radius:20px;background:linear-gradient(180deg,#121b30,#0e1628);padding:18px 22px;box-shadow:0 0 0 4px rgba(255,255,255,.02),0 10px 30px -18px rgba(0,0,0,.8)}
+.st.res .rcard.o{border-color:#1f5a33}.st.res .rcard.e{border-color:#6b2631}.st.res .rcard.w{border-color:#6b4a14}
+@media(max-width:560px){.st.res .rcard{padding:14px}}
+#t{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:8px;display:none}
+.sv{display:flex;gap:14px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)}
+.svs{position:relative;flex:1 1 auto;min-width:0;display:block}.svs svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none}
+.svs input{width:100%;height:46px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:0 14px 0 38px}
+.svs input::placeholder{color:#6b7690}.svs input:focus-visible{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+.svb{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 26px;border-radius:10px;font-size:13px;font-weight:600}
+@media(max-width:480px){.sv{gap:8px}.svb{padding:0 14px}}
+.pz{margin-top:18px}.pz button{display:inline-flex;align-items:center;gap:8px;color:var(--wt);border-color:#6b4a14;background:transparent}
+.pz button:hover{background:var(--wn)}
+.mo{position:fixed;inset:0;z-index:50;background:rgba(2,4,12,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.mb{width:100%;max-width:420px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;box-shadow:0 18px 50px -12px rgba(0,0,0,.8)}
+.mb h3{margin:0 0 4px;font-size:19px}.mb label{display:block;margin:14px 0 6px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--lb)}
+.mb input{width:100%;height:46px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;padding:0 14px}
+.mb input:focus-visible{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+.mb .err{color:var(--ert);font-size:13px;margin-top:10px;min-height:18px}
+.cp{margin:6px 0 22px}.cp h2{margin:0 0 4px;font-size:20px}
+.cs{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border-radius:12px;min-height:0}
+.cs:hover{border-color:var(--ac);background:var(--acs)}.cs b{display:block}.cs .sm{margin-top:2px}
+.cv .kv p{margin:4px 0}
+.card.sc{position:relative}.card.sc.hk>.sm:first-of-type{padding-right:44px}
+.kw{position:absolute;top:10px;right:10px;z-index:3}
+.kb{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;padding:0 8px;border:0;background:transparent;color:var(--mu);border-radius:8px}
+.kb:hover,.kb[aria-expanded=true]{background:var(--acs);color:var(--tx)}
+.km{position:absolute;top:calc(100% + 4px);right:0;z-index:6;min-width:190px;font-size:15px;background:#0d1527;border:1px solid var(--bd);border-radius:12px;padding:4px;box-shadow:0 14px 34px -14px rgba(0,0,0,.85)}
+.km button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;min-height:40px;padding:6px 12px;border-radius:8px;color:var(--tx)}
+.km button:hover{background:var(--acs)}
+.mb .svs input{padding:0 14px 0 38px}
+.mb select{width:100%;height:46px;background-color:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;font:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:0 40px 0 14px;appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a97b2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.mb select:focus-visible{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+.mb select option{background:#0d1527;color:#f1f5f9;text-transform:none}
+.mb label .rq{color:var(--ert)}
+</style></head><body>
+<header><div><h1>Technical Troubleshooting</h1><p><i></i>Subscriber support guides</p></div><div class="acct"><span class="who" id="who"></span><button type="button" class="so" onclick="signOut()">Sign out</button></div></header>
+<div class="app"><div class="srch2" role="search"><svg class="si" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" type="search" placeholder="Search troubleshooting issues…" autocomplete="off" aria-label="Search troubleshooting issues" role="combobox" aria-expanded="false" aria-controls="sres" oninput="doSearch(this.value)" onkeydown="skey(event)"><button class="sx" id="sx" type="button" aria-label="Clear search" onclick="clearSearch()" hidden>&times;</button><div class="sres" id="sres" role="listbox" hidden></div></div><div class="pick" id="pick"></div><main id="m"></main></div><div id="t" role="status"></div>
+<script type="text/x-python" id="py">
+import re, json
+from openpyxl import load_workbook
+
+TEAMS = ['Technician', 'Field Technician/Lineman', 'Billing / Accounts']
+LINE = 'Field Technician/Lineman'  # no Tier 2: cases CSRs cannot resolve are reported for the lineman to check
+ASSUME = re.compile(r"-8 to -25|-25 dBm|-8 dBm|1492|1464|1472|more than 15|-70 dBm|30 minutes|24 hours")
+SYS = re.compile(r"admin page|OLT|NOC|billing|provisioning|BNG|RADIUS|ACS|TR-069|Rx|log|WAN|PPPoE")
+PRIMARY = [{"t": "No Internet", "g": 28}, {"t": "LOS / Fiber Issue", "g": 18},
+           {"t": "Billing Suspension / Captive Portal", "g": 2}, {"t": "Slow Internet", "g": 37}]
+
+def ren(x):
+    x = str(x).replace('Tier 2 Support', LINE)
+    return re.sub(r'\bNOC\b', 'Technician', x)
+
+def parse_answer(ans):
+    ans = ren(ans)
+    parts = []
+    for ln in re.split(r"\n+", str(ans).strip()):
+        for p in re.split(r"(?<=\.) (?=[A-Z][^.→]{0,70}→)", ln.strip()):
+            if '→' in p or not parts: parts.append(p)
+            else: parts[-1] += ' ' + p
+    out = []
+    for p in parts:
+        if '→' not in p: p = '? → ' + p
+        label, body = [x.strip() for x in p.split('→', 1)]
+        go = [int(x) for x in re.findall(r"Step (\d+)", body)][-1:]
+        gs = re.findall(r"'([^']+)' guide", body)
+        esc = [t for t in TEAMS if re.search(r"Escalate to (?:the )?" + re.escape(t), body)]
+        kind = 'step' if go else 'guide' if gs else 'solved' if 'The problem is solved' in body else 'escalate' if esc else 'end'
+        out.append(dict(label=label, text=body, go=go, guides=gs, esc=esc, kind=kind))
+    return out
+
+def load(path):
+    wb = load_workbook(path, data_only=True)
+    guides = {}
+    for r in wb['Index'].iter_rows(min_row=2, values_only=True):
+        if r[0]:
+            guides[int(r[0])] = dict(id=int(r[0]), name=r[1].strip(), index_esc=list(dict.fromkeys(ren(e.strip()) for e in r[2].split(','))), steps={})
+    for i, r in enumerate(wb['Import (Flat)'].iter_rows(min_row=2, values_only=True), start=2):
+        c, cn, s, t, q, a = r
+        if c is None: continue
+        t, q = ren(t), ren(q)
+        br = parse_answer(a)
+        guides[int(c)]['steps'][int(s)] = dict(
+            n=int(s), title=t, q=q, br=br, src=f"Import (Flat) row {i}", action=q.startswith('ACTION'),
+            assumed=bool(ASSUME.search(q + ' '.join(b['text'] for b in br))), sys=bool(SYS.search(q)))
+    # validation: every Go-to-Step / guide reference must resolve
+    names = {g['name'] for g in guides.values()}
+    for g in guides.values():
+        for s in g['steps'].values():
+            for b in s['br']:
+                if b['go'] and b['go'][0] not in g['steps']: print('WARN broken step', g['id'], s['n'])
+                for x in b['guides']:
+                    if x not in names: print('WARN broken guide', g['id'], s['n'], x)
+    return dict(g={str(k): dict(v, steps={str(a): b for a, b in v['steps'].items()}) for k, v in guides.items()}, p=PRIMARY)
+
+def run(path):
+    return json.dumps(load(path), ensure_ascii=False)
+</script>
+<script>
+const D={g:{},p:[],m:{},x:{}},G=D.g;let H=[],S,PY,FT='';const $=s=>document.getElementById(s),
+e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+gid=n=>Object.keys(G).find(k=>G[k].name===n),
+fresh=()=>({intake:{c:'',d:''},view:'home',cur:null,trail:[],esc:[],out:null,pend:null,vis:[],complaint:''});
+S=fresh();
+function snap(){H.push(JSON.stringify(S))}
+function home(){H=[];S=fresh();R()}
+function start(g,c){H=[];S=fresh();S.complaint=c||G[g].name;S.view='flow';S.cur={g,s:1};S.vis=[g];R()}
+function view(g){H=[];S=fresh();S.view='guide';S.cur={g,s:1};R()}
+function back(){if(H.length){S=JSON.parse(H.pop());R(1)}else home()}
+function restart(){const g=S.vis[0];if(g)start(g,S.complaint);else home()}
+function note(b,lab){S.trail.push({g:S.cur.g,s:S.cur.s,lab,txt:b?b.text:'No defined path in workbook'})}
+function apply(i){const st=G[S.cur.g].steps[S.cur.s],b=st.br[i];note(b,b.label);S.trail[S.trail.length-1].i=i;S.esc.push(...b.esc.map(t=>({t,g:S.cur.g,s:S.cur.s,x:b.text})));
+ if(b.kind==='step'&&G[S.cur.g].steps[b.go[0]])S.cur={g:S.cur.g,s:b.go[0]};
+ else if(b.kind==='step')S.out={k:'end',b};
+ else if(b.kind==='guide'){if(b.guides.length===1)jump(b.guides[0],b.rs);else S.pend=b}
+ else S.out={k:b.kind,b}}
+function setC(v){S.intake={c:v,d:''};R(1)}
+function setD(v){S.intake.d=v;R(1)}
+const ready=()=>S.intake.c&&S.intake.d;
+function intakeCard(){const I=S.intake,X=D.x,ok=ready(),ch=(a,v,f)=>a.map(x=>`<button class="ch${v===x?' sel':''}" aria-pressed="${v===x}" onclick="${f}('${x}')">${e(x)}</button>`).join('');
+ return `<article class="st${ok?' dn':''}"${ok?'':' id="cur"'}><div class="rail"><span class="dot">${ok?'✓':'•'}</span></div><div class="card sc${ok?'':' hk'}">${ok?'':kb()}<div class="sm">Customer conversation — connection type and device</div><div class="q">“${e(X.greet)}”</div><p class="sm" style="margin:10px 0 6px">How is the customer connected?</p><div class="ansr">${ch(Object.keys(X.dev),I.c,'setC')}</div>${I.c?`<p class="sm" style="margin:10px 0 6px">What device are they using?</p><div class="ansr">${ch(X.dev[I.c],I.d,'setD')}</div>`:''}</div></article>`}
+function ans(i){snap();apply(i);R(1)}
+function redo(k,j){const t=S.trail[k];if(!t||t.i===j)return;snap();
+ const A=S.trail.slice(0,k).map(x=>({i:x.i,pk:x.pk})),g0=S.vis[0],c=S.complaint,I0=S.intake;
+ S=fresh();S.complaint=c;S.intake=I0;S.view='flow';S.cur={g:g0,s:1};S.vis=[g0];
+ A.concat([{i:j}]).forEach(a=>{apply(a.i);if(a.pk&&S.pend)jump(a.pk)});R(2)}
+function jump(n,st){const g=gid(n),back=S.vis.some(x=>String(x)===g);S.pend=null;S.warn=back&&!st?n:null;if(!back)S.vis.push(g);S.cur={g,s:back&&st?st:1};}
+function pick(n){snap();S.trail[S.trail.length-1].pk=n;jump(n);R(1)}
+function unk(){snap();note(null,'Unknown / unable to verify');S.out={k:'unknown'};R()}
+function cp(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}).finally(()=>{const t=$('t');t.textContent='Copied';t.style.display='block';setTimeout(()=>t.style.display='none',1400)})}
+const tg=(c,x)=>`<span class="tag ${c}">${e(x)}</span>`;
+function tags(s,g){return ''}
+function brTxt(b){return `<b>${e(b.label)}</b> → ${e(b.text)} `+b.esc.map(t=>tg('e','Owner: '+t)).join('')}
+const match=g=>!FT||g.index_esc.includes(FT);
+const issues=()=>Object.values(G).filter(match).sort((x,y)=>x.name.localeCompare(y.name));
+const teams=()=>[...new Set(Object.values(G).flatMap(g=>g.index_esc))].sort();
+function pickIssue(v){if(!v){home();return}const p=Object.fromEntries(D.p.map(x=>[String(x.g),x.t]));start(+v,p[v]||G[v].name)}
+function setFT(t){FT=t;sides();if($('sq')&&$('sq').value)doSearch($('sq').value);const c=$('cat');if(c)c.focus()}
+function sides(){const L=issues(),cur=S.cur?String(S.cur.g):'',n=t=>Object.values(G).filter(g=>!t||g.index_esc.includes(t)).length;
+ $('pick').innerHTML=`<div class="fld"><label for="cat">Category</label><select id="cat" onchange="setFT(this.value)"><option value="">All categories (${n('')})</option>${teams().map(t=>`<option value="${e(t)}"${FT===t?' selected':''}>${e(t)} (${n(t)})</option>`).join('')}</select></div>
+ <div class="fld"><label for="iss">Troubleshooting issue</label><select id="iss" onchange="pickIssue(this.value)"><option value="">Select an issue</option>${L.map(g=>`<option value="${g.id}"${String(g.id)===cur?' selected':''}>${e(g.name)}</option>`).join('')}</select></div>`}
+let SR=[],SI=-1,STK=[];
+const nz=t=>String(t).toLowerCase().replace(/-/g,'');
+const hl=(t,k)=>{let b=-1,w=0;k.forEach(x=>{const m=new RegExp([...x].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('-?'),'i').exec(t);if(m&&(b<0||m.index<b)){b=m.index;w=m[0].length}});return b<0?e(t):e(t.slice(0,b))+'<mark>'+e(t.slice(b,b+w))+'</mark>'+e(t.slice(b+w))};
+const lev=(a,b)=>{const m=a.length,n=b.length;let q=null,p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],q[j-2]+1)}q=p;p=c}return p[n]};
+const tol=l=>l<=3?0:l<=5?1:2;
+function tokMatch(x,words,nm){if(nm.includes(x))return{d:0,hk:x};const t=tol(x.length);if(!t)return null;let best=null;
+ for(const w of words){const d=Math.min(lev(x,w),w.length>x.length?lev(x,w.slice(0,x.length)):9);if(d<=t&&(!best||d<best.d))best={d,hk:w}}return best}
+function findIssues(v){const k=nz(v).trim().split(/\s+/).filter(Boolean);if(!k.length)return[];
+ return issues().map(g=>{const nm=nz(g.name),w=nm.split(/[^a-z0-9]+/).filter(Boolean);let d=0;const hk=[];
+  for(const x of k){const m=tokMatch(x,w,nm);if(!m)return null;d+=m.d;hk.push(m.hk)}
+  return{g,hk,sc:(d===0?100:0)+(nm.startsWith(k[0])?10:0)-d}}).filter(Boolean).sort((a,b)=>b.sc-a.sc||a.g.name.localeCompare(b.g.name)).slice(0,8)}
+function renderRes(v){const p=$('sres'),q=$('sq');if(!v.trim()){p.hidden=true;p.innerHTML='';q.setAttribute('aria-expanded','false');return}
+ p.innerHTML=SR.length?SR.map((x,i)=>`<button type="button" class="sr${i===SI?' on':''}" role="option" id="so${i}" aria-selected="${i===SI}" onmousedown="event.preventDefault()" onclick="chooseResult(${x.g.id})">${hl(x.g.name,x.hk)}<small>${x.g.index_esc.map(t=>`<span class="ct">${e(t)}</span>`).join('')}</small></button>`).join(''):'<div class="sn">No matching issues</div>';
+ p.hidden=false;q.setAttribute('aria-expanded','true');const a=$('so'+SI);if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest'})}
+function doSearch(v){SR=findIssues(v);SI=SR.length?0:-1;$('sx').hidden=!v;renderRes(v)}
+function clearSearch(){const q=$('sq');q.value='';doSearch('');q.focus&&q.focus()}
+function chooseResult(id){const q=$('sq');q.value='';doSearch('');pickIssue(String(id))}
+function skey(ev){const n=SR.length;
+ if(ev.key==='ArrowDown'&&n){ev.preventDefault();SI=(SI+1)%n;renderRes($('sq').value)}
+ else if(ev.key==='ArrowUp'&&n){ev.preventDefault();SI=(SI-1+n)%n;renderRes($('sq').value)}
+ else if(ev.key==='Enter'&&n){ev.preventDefault();chooseResult(SR[Math.max(SI,0)].g.id)}
+ else if(ev.key==='Escape'){if($('sq').value)clearSearch();else $('sq').blur&&$('sq').blur()}}
+document.addEventListener&&document.addEventListener('mousedown',ev=>{if(ev.target.closest&&!ev.target.closest('.srch2')){$('sres').hidden=true;$('sq').setAttribute('aria-expanded','false')}});
+document.addEventListener&&document.addEventListener('focusin',ev=>{if(ev.target.id==='sq'&&ev.target.value)renderRes(ev.target.value)});
+const bk=()=>`<button class="bk" onclick="home()" aria-label="Back to home menu" title="Back to home menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>`;
+function ctl(){return `<div class="row bot"><button onclick="back()" ${H.length?'':'disabled aria-disabled="true" title="No previous step"'}>← Back</button></div>`}
+const cls=l=>/^(Yes|Done)/.test(l)?'o':/^No/.test(l)?'e':'';
+function done(){let h='',pg=null;
+ S.trail.forEach((t,k)=>{const st=G[t.g].steps[t.s];
+  if(pg!==null&&t.g!==pg)h+=`<div class="gh">${e(G[t.g].name)}</div>`;pg=t.g;
+  h+=`<article class="st dn"><div class="rail"><span class="dot">✓</span></div><div class="card sc"><div class="sm">Step ${st.n} — ${e(st.title)} · ${e(st.ph)}</div><div>${e(st.q)}</div><div class="ansr">${st.br.map((b,j)=>`<button class="ch ${cls(b.label)}${j===t.i?' sel':''}" aria-pressed="${j===t.i}" onclick="redo(${k},${j})">${e(b.label)}</button>`).join('')}</div><div class="sm" style="margin-top:6px">${e(t.txt)}</div></div></article>`});
+ if(S.trail.length)h=`<div class="sm" style="margin-bottom:12px">Tap a different answer on any earlier step to change it. The steps after it update automatically.</div>`+h;
+ return{h,pg}}
+const pz=()=>'';
+function flow(){const g=G[S.cur.g],n=Object.keys(g.steps).length,st=g.steps[S.cur.s],d=done();
+ let h=`<p class="sm">Complaint: <b>${e(S.complaint)}</b></p><div class="trow"><div class="th">${bk()}<h2 style="margin:0">${e(G[S.vis[0]].name)}</h2></div></div>`;
+ if(S.warn)h+=`<div class="note">You returned to a guide already used in this case (${e(S.warn)}). The workbook defines no retry limit; consider escalating.</div>`;
+ let tl=intakeCard()+d.h;
+ if(!ready()){return h+`<div class="tl">${tl}</div>`+pz()}
+ if(S.pend){tl+=`<article class="st" id="cur"><div class="rail"><span class="dot">?</span></div><div class="card sc hk">${kb()}<p style="margin:0 0 6px">${e(S.pend.text)}</p><p class="sm">Choose the guide that applies:</p><div class="row">${S.pend.guides.map(x=>`<button class="p big" onclick="pick('${x.replace(/'/g,"\\'")}')">${e(x)}</button>`).join('')}</div></div></article>`}
+ else if(!S.out){
+  if(d.pg!==null&&d.pg!==S.cur.g)tl+=`<div class="gh">${e(g.name)}</div>`;
+  tl+=`<article class="st" id="cur"><div class="rail"><span class="dot">${st.n}</span></div><div class="card sc hk">${kb()}<div class="sm">Step ${st.n} of ${n} · ${e(st.ph)} · ${e(st.title)}</div><div class="bar"><i style="width:${st.n/n*100}%"></i></div><div class="q">${e(st.q)}</div><div class="int"><b>Internal technical check</b>${st.br.map(b=>`<div class="sm">${brTxt(b)}</div>`).join('')}</div>
+  <div class="row">${st.br.map((b,i)=>{const L=b.label,c=/^Yes/.test(L)?'yes':/^No/.test(L)?'no':/^Done/.test(L)?'yes':i===0?'yes':i===1?'no':'opt';return `<button class="big ${c}" onclick="ans(${i})">${e(/^Done/.test(L)?'Done':L.length>40?L.slice(0,38)+'…':L)}</button>`}).join('')}</div></div></article>`}
+ if(S.out){const[,cc]=status();tl+=`<article class="st res ${cc}"><div class="rail"></div><div class="resc"><div class="rdiv">Result</div><section class="rcard ${cc}" id="cur">${summary()}</section></div></article>`}
+ h+=`<div class="tl">${tl}</div>`+pz();
+ return h}
+function status(){const o=S.out;if(o.k==='solved')return['Resolved','o','The workbook defines “The problem is solved” as: close the ticket.'];
+ if(o.k==='escalate')return['Escalated to '+o.b.esc.join(', '),'e',o.b.esc.includes('Field Technician/Lineman')?'Report this case in the reporting system so the lineman can check it. Include the details listed in the instruction above.':'Stop and hand over to the team with the details listed in the instruction above.'];
+ if(o.k==='unknown')return['Unresolved – check could not be verified','w','Workbook defines no path for this (assumption A4). Document why the check failed and consult: '+G[S.cur.g].index_esc.join(', ')+'.'];
+ return['End of guide – closure not defined','w','The workbook gives guidance but no closure status for this outcome. Confirm with LSP before closing.']}
+function summary(){const[s,c,x]=status(),es=[...new Set(S.esc.map(z=>z.t))];
+ return `<h2 style="margin:0 0 10px;font-size:19px">Resolution / Escalation Summary</h2><p>Complaint: <b>${e(S.complaint)}</b></p><p>Connection / device: <b>${e(S.intake.c)} / ${e(S.intake.d)}</b></p>
+ <p>Status: ${tg(c,s)}</p>${S.out.b?`<p><b>Final instruction:</b> ${e(S.out.b.text)}</p>`:''}<p>Responsible team: <b>${es.length?e(es.join(', ')):'none assigned by workbook'}</b></p><p>Next steps / closure: ${e(x)}</p>
+ <div class="scroll"><table><tr><th>Guide › Step</th><th>Check</th><th>Answer</th></tr>${S.trail.map(t=>`<tr><td>${e(G[t.g].name)} › ${t.s}</td><td>${e(G[t.g].steps[t.s].q)}</td><td><b>${e(t.lab)}</b></td></tr>`).join('')}</table></div>
+ <div class="sv"><label class="svs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="svq" type="search" placeholder="Search subscribers by name or account number…" autocomplete="off" aria-label="Search subscribers by name or account number"></label><button class="p svb" onclick="saveStep()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Save</button></div>`}
+async function saveStep(){const q=(($('svq')||{}).value||'').trim();try{await CaseStore.put({id:newId(),status:'completed',name:q,account:'',complaint:S.complaint,savedAt:new Date().toISOString(),state:snapState(),summary:sum()});toast('Saved')}catch(x){toast('Could not save')}}
+
+/* ---- case store: the ONLY place that touches storage. Replace the bodies with your database calls. ---- */
+const CaseStore={k:'lspCases',
+ async all(){try{return(JSON.parse(localStorage.getItem(this.k)||'[]')).filter(x=>x&&x.id)}catch(x){return[]}},
+ async put(r){const L=await this.all(),i=L.findIndex(x=>x.id===r.id);if(i<0)L.push(r);else L[i]=r;localStorage.setItem(this.k,JSON.stringify(L));return r},
+ async get(id){return(await this.all()).find(x=>x.id===id)||null},
+ async search(q){q=String(q).trim().toLowerCase();if(!q)return[];return(await this.all()).filter(r=>((r.name||'')+' '+(r.account||'')).toLowerCase().includes(q)).sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt)))},
+ /* personnel list for the Assign personnel dropdown: replace with your database call */
+ async personnel(){return['Technician','Field Technician/Lineman','Billing / Accounts']},
+ async remove(id){const L=(await this.all()).filter(x=>x.id!==id);localStorage.setItem(this.k,JSON.stringify(L))}};
+const toast=m=>{const t=$('t');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1600)};
+const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const snapState=()=>JSON.parse(JSON.stringify(S));
+const kb=()=>`<div class="kw"><button type="button" class="kb" aria-label="Save progress" title="Save progress" onclick="pauseOpen()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></button></div>`;
+function pauseOpen(){if(S.view!=='flow'||S.out)return;
+ const m=document.createElement('div');m.className='mo';m.id='mo';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+ m.innerHTML=`<div class="mb"><h3>Save progress</h3><p class="sm" style="margin:0">The case is saved with every step answered so far, so a CS can find it later and continue.</p>
+ <label for="pn">Subscriber name</label><label class="svs" style="margin:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pn" type="search" placeholder="Search subscribers by name or account number…" autocomplete="off"></label>
+ <label for="pp">Assign personnel <span class="rq" aria-hidden="true">*</span></label><select id="pp" required aria-required="true"><option value="">Select personnel…</option></select>
+ <div class="err" id="pe" role="alert"></div><div class="row" style="margin-bottom:0"><button class="p" onclick="pauseSave()">Save</button><button onclick="pauseClose()">Cancel</button></div></div>`;
+ document.body.appendChild(m);$('pn').focus();CaseStore.personnel().then(L=>{const sel=$('pp');if(sel)L.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;sel.appendChild(o)})})}
+function pauseClose(){const m=$('mo');if(m)m.remove()}
+async function pauseSave(){const n=$('pn').value.trim(),w=$('pp').value;
+ if(!n){$('pe').textContent='Enter the subscriber name or account number so the case can be found later.';return}
+ if(!w){$('pe').textContent='Select the personnel to assign this case to.';return}
+ try{await CaseStore.put({id:newId(),status:'paused',name:n,account:'',assignee:w,complaint:S.complaint,savedAt:new Date().toISOString(),state:snapState()})}
+ catch(x){$('pe').textContent='Could not save the case.';return}
+ pauseClose();toast('Progress saved');home()}
+const dt=v=>{try{return new Date(v).toLocaleString()}catch(x){return''}};
+const okStep=t=>G[t.g]&&G[t.g].steps[t.s];
+function pausedAt(r){const c=r.state&&r.state.cur,st=c&&G[c.g]&&G[c.g].steps[c.s];return st?`${G[c.g].name} › Step ${st.n} — ${st.title}`:'—'}
+function homeView(){return `<section class="cp"><h2>Saved cases</h2><p class="sm" style="margin:0 0 10px">Find a paused case by subscriber name or account number.</p>
+ <div class="srch2" style="margin-bottom:10px"><svg class="si" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+ <input id="cq" type="search" placeholder="Search subscribers by name or account number…" autocomplete="off" aria-label="Search saved cases" oninput="caseSearch(this.value)"></div><div id="cres"></div></section>`}
+async function caseSearch(v){const box=$('cres');if(!box)return;if(!String(v).trim()){box.innerHTML='';return}
+ const L=await CaseStore.search(v);if(!$('cres'))return;
+ box.innerHTML=L.length?L.map(r=>`<button class="cs" onclick="openCase('${r.id}')"><b>${e(r.name||'(no name)')}${r.account?' · '+e(r.account):''} ${tg(r.status==='paused'?'w':'o',r.status==='paused'?'Paused':'Saved')}</b><div class="sm">${e(r.complaint||'')}</div><div class="sm">${r.status==='paused'?'Paused at '+e(pausedAt(r))+' · ':''}${r.assignee?'Assigned to '+e(r.assignee)+' · ':''}${e(dt(r.savedAt))}</div></button>`).join(''):'<p class="sm">No saved case matches that name or account number.</p>'}
+async function openCase(id){const r=await CaseStore.get(id);if(!r){toast('Case not found');return}H=[];S=fresh();S.view='case';S.cs=r;R()}
+function caseView(){const r=S.cs,st=r.state||{},I=st.intake||{},T=(st.trail||[]).filter(okStep),paused=r.status==='paused';
+ return `<div class="cv"><div class="th">${bk()}<h2>${paused?'Paused case':'Saved case'}</h2></div>
+ <section class="rcard ${paused?'w':'o'}"><div class="kv"><p>Subscriber: <b>${e(r.name||'—')}</b></p>${r.account?`<p>Account number: <b>${e(r.account)}</b></p>`:''}${r.assignee?`<p>Assigned to: <b>${e(r.assignee)}</b></p>`:''}<p>Complaint: <b>${e(r.complaint||'')}</b></p><p>Connection / device: <b>${e(I.c||'—')} / ${e(I.d||'—')}</b></p>
+ ${paused?`<p>Paused at: <b>${e(pausedAt(r))}</b></p>`:''}<p>Saved: <b>${e(dt(r.savedAt))}</b></p></div>
+ <div class="scroll"><table><tr><th>Guide › Step</th><th>Check</th><th>Answer</th></tr>${T.map(t=>`<tr><td>${e(G[t.g].name)} › ${t.s}</td><td>${e(G[t.g].steps[t.s].q)}</td><td><b>${e(t.lab)}</b></td></tr>`).join('')||'<tr><td colspan="3" class="sm">No steps answered yet.</td></tr>'}</table></div>
+ <div class="row">${paused?`<button class="p" onclick="resumeCase()">Continue from ${e(pausedAt(r).split(' › ').pop().split(' — ')[0])}</button>`:''}<button onclick="home()">Back to search</button></div></section></div>`}
+function resumeCase(){const r=S.cs;if(!r||!r.state)return;const c=r.state.cur;if(!(c&&G[c.g]&&G[c.g].steps[c.s])){toast('This case was saved with an older guide version');return}
+ H=[];S=JSON.parse(JSON.stringify(r.state));S.view='flow';S.out=null;R()}
+function sum(){const[s,,x]=status();return `Complaint: ${S.complaint}\nConnection / device: ${S.intake.c} / ${S.intake.d}\nStatus: ${s}\n`+(S.out.b?`Instruction: ${S.out.b.text}\n`:'')+`Next: ${x}\nChecks:\n`+S.trail.map(t=>`- ${G[t.g].name} / Step ${t.s}: ${G[t.g].steps[t.s].q} => ${t.lab}`).join('\n')}
+function guide(){const g=G[S.cur.g],m=D.m[g.id]||['',[]],X=D.x,st=Object.values(g.steps);
+ const sec=(t,b)=>`<section><div class="gh">${t}</div>${b}</section>`,li=a=>`<ul>${a.map(x=>`<li>${e(x)}</li>`).join('')}</ul>`;
+ const card=s=>`<article class="st"><div class="rail"><span class="dot">${s.n}</span></div><div class="card sc"><b>Step ${s.n} — ${e(s.title)}</b><div>${e(s.q)}</div>${s.br.map(b=>`<div class="sm">${brTxt(b)}${b.go.length?tg('','→ Step '+b.go[0]):''}${b.guides.map(x=>tg('','→ '+x+(b.rs?' (if already used: Step '+b.rs+')':''))).join('')}</div>`).join('')}</div></article>`;
+ const P=p=>{const a=st.filter(s=>s.ph===p);return a.length?`<div class="tl">${a.map(card).join('')}</div>`:'<p class="sm">No steps in this guide for this phase.</p>'};
+ const es=st.flatMap(s=>s.br.filter(b=>b.esc.length).map(b=>`Step ${s.n} (${s.title}), answer "${b.label}": ${b.text} Owner: ${b.esc.join(', ')}.`));
+ return `<div class="th">${bk()}<h2>${e(g.name)}</h2></div>
+ <div class="row"><button class="p" onclick="start(${g.id})">Start guided flow</button><button onclick="home()">Close guide</button></div>`+
+ sec('Description',`<p>${e(m[0])}</p><p class="sm">CSR opening: “${e(X.greet)}”</p>`)+
+ sec('Possible Causes',li(m[1]))+sec('Required Information',li(X.req))+
+ sec('Identify the Device',Object.keys(X.dev).map(k=>`<p><b>${e(k)}:</b> ${e(X.dev[k].join(', '))}</p>`).join('')+'<p class="sm">Ask the connection type first, then the device. The device only sets the context for the checks below.</p>')+
+ sec('Basic Checks',P('Basic Checks'))+sec('Device-Specific Checks',P('Device-Specific Checks'))+sec('Network Checks',P('Network Checks'))+sec('Advanced Checks',P('Advanced Checks'))+sec('Resolution',P('Resolution'))+
+ sec('Escalation Criteria',`<p class="sm">Escalate only after the applicable steps above are completed. Escalates to: ${e(g.index_esc.join(', '))}.</p>`+(es.length?li(es):'<p class="sm">No escalation path defined for this guide.</p>'))}
+async function loadWb(f){if(!f)return;const s=$('ws');try{s.textContent='Loading Python (needs internet)…';
+ if(!window.loadPyodide)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';x.onload=ok;x.onerror=()=>no(new Error('Could not load Pyodide (offline?)'));document.head.appendChild(x)});
+ PY=PY||await loadPyodide();await PY.loadPackage('micropip');await PY.runPythonAsync("import micropip\nawait micropip.install('openpyxl')");
+ s.textContent='Parsing workbook…';PY.FS.writeFile('/w.xlsx',new Uint8Array(await f.arrayBuffer()));PY.runPython($('py').textContent);
+ const n=JSON.parse(PY.runPython("run('/w.xlsx')"));Object.keys(G).forEach(k=>delete G[k]);Object.assign(G,n.g);D.p=n.p;S=fresh();R();$('ws').textContent='Loaded '+Object.keys(G).length+' guides from '+f.name}
+ catch(x){s.textContent='Error: '+x.message+' (the built-in data is still in use)'}}
+function R(k){if(![$('iss'),$('cat')].includes(document.activeElement))sides();$('m').innerHTML=S.view==='home'?homeView():S.view==='case'?caseView():S.view==='flow'?flow():guide();const c=$('cur');if(k===2){}else if(k&&c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'nearest'});else scrollTo(0,0)}
+async function signOut(){try{await fetch('/api/logout',{method:'POST'})}catch(x){}location.href='/login'}
+async function boot(){
+ try{const r=await fetch('/api/data',{cache:'no-store'});if(r.status===401||r.status===403){location.href='/login';return}if(!r.ok)throw new Error(r.status);const d=await r.json();
+  D.p=d.p||[];D.m=d.m||{};D.x=d.x||{};Object.assign(G,d.g);
+  fetch('/api/me').then(x=>x.json()).then(m=>{$('who').textContent=m.username||''}).catch(()=>{});R()}
+ catch(x){$('m').innerHTML='<section class="card"><h2>Can’t reach the server</h2><p>Ask your administrator to start it, then reload this page.</p></section>'}}
+boot();
+</script></body></html>
