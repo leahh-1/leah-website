@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1011">
+    <title>Jewelry | Private Catalog</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <section class="landing" id="landingView">
+            <div class="landing-art">
+                <div class="art-orbit orbit-one"></div>
+                <div class="art-orbit orbit-two"></div>
+                <div class="edition-card" aria-hidden="true">
+                    <span>PRIVATE EDITION</span>
+                    <strong>NO. 014</strong>
+                    <small>MEMBERS ONLY</small>
+                </div>
+                <div class="art-copy">
+                    <span class="eyebrow">JEWELRY · 2026</span>
+                    <h1>Access the<br><em>exceptional.</em></h1>
+                    <p>A private catalog of considered objects, rare releases and experiences reserved for members.</p>
+                    <div class="art-stat"><strong>01</strong><span>Curated drops<br>every month</span></div>
+                </div>
+            </div>
+            <div class="login-panel">
+                <a class="wordmark mobile-wordmark" href="#" aria-label="Jewelry home"><span>J</span> JEWELRY</a>
+                <div class="login-content">
+                    <span class="eyebrow">MEMBER ACCESS</span>
+                    <h2>Your world,<br><em>refined.</em></h2>
+                    <p class="lede">Sign in to continue, or discover what membership unlocks.</p>
+                    <form id="loginForm">
+                        <label>Name or email<input id="memberName" name="name" type="text" placeholder="Alex Morgan" minlength="2" required></label>
+                        <label>Password<input name="password" type="password" placeholder="At least 6 characters" minlength="6" required></label>
+                        <button class="button button-gold" type="submit">Enter private access <span>→</span></button>
+                    </form>
+                    <div class="divider"><span>NEW TO JEWELRY</span></div>
+                    <button class="button button-outline" id="exploreMembership">Explore membership <span>↗</span></button>
+                    <div class="trust-row"><span>✦ Encrypted</span><span>✦ Members only</span><span>✦ Curated</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="membership-view hidden" id="membershipView">
+            <button class="back-link" type="button" data-view="landing">← Back to access</button>
+            <div class="membership-hero">
+                <div>
+                    <span class="eyebrow">THE JEWELRY MEMBERSHIP</span>
+                    <h1>Not a store.<br><em>An invitation.</em></h1>
+                    <p>Membership turns the catalog into a private room: first look, preferred access and pieces you won't find in the public catalog.</p>
+                    <button class="button button-gold" id="requestMembership">Request membership <span>→</span></button>
+                </div>
+                <div class="membership-ticket"><span>JEWELRY</span><strong>MEMBER</strong><small>ACCESS / 01</small></div>
+            </div>
+            <div class="benefits">
+                <p><span>01</span>Early access to every drop</p>
+                <p><span>02</span>Private member pricing</p>
+                <p><span>03</span>Concierge-level support</p>
+                <p><span>04</span>Invitations to limited experiences</p>
+            </div>
+            <div class="membership-note"><span>MEMBERSHIP · ₱500 / MONTH</span><span>Limited places · Manila</span></div>
+        </section>
+
+        <section class="catalog-view hidden" id="catalogView">
+            <header class="catalog-header">
+                <a class="wordmark" href="#" data-view="catalog"><span>J</span> JEWELRY</a>
+                <nav aria-label="Catalog navigation">
+                    <button class="nav-button active" type="button" data-view="catalog">Overview</button>
+                    <button class="nav-button" type="button" data-view="catalog">Catalog</button>
+                    <button class="nav-button" type="button" data-view="collection">Collection <b id="collectionCount">0</b></button>
+                </nav>
+                <button class="profile-button" id="profileButton" type="button">Member</button>
+            </header>
+            <div class="catalog-content">
+                <div class="welcome-row">
+                    <div><span class="eyebrow">SATURDAY / AUG 22, 2026</span><h1>Good morning, <em id="welcomeName">Alex</em>.</h1><p>Your private catalog is ready.</p></div>
+                    <span class="subscriber-status">● &nbsp; ACTIVE SUBSCRIBER</span>
+                </div>
+                <section class="catalog-hero">
+                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Featured limited-edition watch">
+                    <div class="catalog-hero-copy"><span class="eyebrow">PRIVATE DROP / 014</span><h2>Objects with<br>a point of view.</h2><p>The new edit arrives Friday. Members see it first.</p></div>
+                </section>
+                <section class="member-callout"><span class="eyebrow">YOUR MEMBERSHIP · N / 01</span><h2>Private access.</h2><p>Enjoy first access to every release, member pricing and concierge support.</p><span class="gold-text">SUBSCRIPTION ACTIVE</span></section>
+                <div class="section-heading"><div><span class="eyebrow">OVERVIEW</span><h2 id="productsHeading">Discover something new</h2></div></div>
+                <div class="filters" aria-label="Filter catalog">
+                    <button class="filter active" data-filter="All" type="button">All</button>
+                    <button class="filter" data-filter="New" type="button">New</button>
+                    <button class="filter" data-filter="Trending" type="button">Trending</button>
+                    <button class="filter" data-filter="Today" type="button">Today</button>
+                    <button class="filter" data-filter="This Week" type="button">This Week</button>
+                    <button class="filter" data-filter="This Month" type="button">This Month</button>
+                </div>
+                <div class="product-grid" id="productGrid"></div>
+                <blockquote>“<p>Luxury is not about having more.<br><em>It is about having access to better.</em></p><small>JEWELRY / EDITORIAL NOTE 04</small></blockquote>
+            </div>
+        </section>
+    </main>
+    <div class="toast hidden" id="toast" role="status"></div>
+    <script>
+        const products = [
+            {id:1,title:'No. 014 Chronograph',subtitle:'Brushed steel · limited 50',category:'Wear',badge:'Trending',when:'week',price:'28,900.00',likes:128,image:'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=900&q=85'},
+            {id:2,title:'Atelier Leather Tote',subtitle:'Full-grain leather · black',category:'Wear',badge:'New',when:'today',price:'12,400.00',likes:96,image:'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85'},
+            {id:3,title:'Mono Sunglasses',subtitle:'Acetate · smoke',category:'Wear',badge:'Wear',when:'month',price:'6,700.00',likes:84,image:'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=85'},
+            {id:4,title:'Weekender 01',subtitle:'Canvas · leather',category:'Wear',badge:'New',when:'today',price:'8,200.00',likes:71,image:'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85'},
+            {id:5,title:'Object 02 / Desk',subtitle:'Brass · walnut',category:'Objects',badge:'Trending',when:'week',price:'3,900.00',likes:52,image:'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=900&q=85'},
+            {id:6,title:'Field Notes',subtitle:'Italian paper · 192 pages',category:'Objects',badge:'Objects',when:'month',price:'1,400.00',likes:43,image:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=85'},
+            {id:7,title:'The Travel Set',subtitle:'Three-piece essentials',category:'Objects',badge:'New',when:'today',price:'9,600.00',likes:65,image:'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85'},
+            {id:8,title:'Studio Fragrance 01',subtitle:'50ml · cedar & iris',category:'Studio',badge:'New',when:'today',price:'4,800.00',likes:77,image:'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85'},
+            {id:9,title:'Edition 07 / Scent',subtitle:'Amber · cedar',category:'Studio',badge:'Studio',when:'month',price:'4,200.00',likes:39,image:'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85'},
+            {id:10,title:'Studio Speaker',subtitle:'Oak · wireless',category:'Studio',badge:'Trending',when:'week',price:'11,800.00',likes:58,image:'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=900&q=85'}
+        ];
+        const liked = new Set();
+        const collection = new Set();
+        let currentFilter = 'All';
+
+        function showView(name) {
+            document.getElementById('landingView').classList.toggle('hidden', name !== 'landing');
+            document.getElementById('membershipView').classList.toggle('hidden', name !== 'membership');
+            document.getElementById('catalogView').classList.toggle('hidden', name !== 'catalog' && name !== 'collection');
+            if (name === 'catalog' || name === 'collection') {
+                document.getElementById('productsHeading').textContent = name === 'collection' ? 'Your collection' : 'Discover something new';
+                renderProducts();
+                document.querySelectorAll('.nav-button').forEach(button => button.classList.toggle('active', button.dataset.view === name));
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            window.setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+
+        function renderProducts() {
+            const collectionOnly = document.getElementById('productsHeading').textContent === 'Your collection';
+            const visible = products.filter(product => {
+                const matches = currentFilter === 'All' || currentFilter === 'New' && product.badge === 'New' || currentFilter === 'Trending' && product.badge === 'Trending' || currentFilter === 'Today' && product.when === 'today' || currentFilter === 'This Week' && ['today','week'].includes(product.when) || currentFilter === 'This Month';
+                return matches && (!collectionOnly || collection.has(product.id));
+            });
+            const grid = document.getElementById('productGrid');
+            if (!visible.length) {
+                grid.innerHTML = '<p class="empty-message">Your collection is waiting for its first piece.</p>';
+                return;
+            }
+            grid.innerHTML = visible.map(product => `<article class="product-card"><div class="product-image"><img src="${product.image}" alt="${product.title}" loading="lazy"><span>${product.badge}</span></div><div class="product-details"><h3>${product.title}</h3><p>${product.subtitle}</p><small>${product.category} · ₱${product.price}</small></div><div class="product-actions"><button class="like-button ${liked.has(product.id) ? 'selected' : ''}" type="button" data-like="${product.id}" aria-label="Like ${product.title}">${liked.has(product.id) ? '♥' : '♡'} <span>${product.likes + (liked.has(product.id) ? 1 : 0)}</span></button><button class="save-button ${collection.has(product.id) ? 'selected' : ''}" type="button" data-save="${product.id}">${collection.has(product.id) ? 'In collection' : 'Save piece'}</button></div></article>`).join('');
+            document.getElementById('collectionCount').textContent = collection.size;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', event => {
+            event.preventDefault();
+            const name = document.getElementById('memberName').value.trim().split(/\s+/)[0];
+            document.getElementById('welcomeName').textContent = name || 'Alex';
+            showView('catalog');
+        });
+        document.getElementById('exploreMembership').addEventListener('click', () => showView('membership'));
+        document.getElementById('requestMembership').addEventListener('click', () => {
+            const name = document.getElementById('memberName').value.trim().split(/\s+/)[0];
+            document.getElementById('welcomeName').textContent = name || 'Alex';
+            showView('catalog');
+            showToast('Membership requested');
+        });
+        document.querySelectorAll('[data-view="landing"]').forEach(button => button.addEventListener('click', () => showView('landing')));
+        document.querySelectorAll('.nav-button').forEach(button => button.addEventListener('click', () => {
+            currentFilter = 'All';
+            document.querySelectorAll('.filter').forEach(filter => filter.classList.toggle('active', filter.dataset.filter === 'All'));
+            showView(button.dataset.view);
+        }));
+        document.getElementById('profileButton').addEventListener('click', () => {
+            showView('landing');
+            showToast('Signed out');
+        });
+        document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => {
+            currentFilter = button.dataset.filter;
+            document.querySelectorAll('.filter').forEach(filter => filter.classList.toggle('active', filter === button));
+            renderProducts();
+        }));
+        document.getElementById('productGrid').addEventListener('click', event => {
+            const likeButton = event.target.closest('[data-like]');
+            const saveButton = event.target.closest('[data-save]');
+            if (likeButton) {
+                const id = Number(likeButton.dataset.like);
+                liked.has(id) ? liked.delete(id) : liked.add(id);
+                renderProducts();
+            }
+            if (saveButton) {
+                const id = Number(saveButton.dataset.save);
+                collection.has(id) ? collection.delete(id) : collection.add(id);
+                renderProducts();
+                showToast(collection.has(id) ? 'Added to your collection' : 'Removed from your collection');
+            }
+        });
+    </script>
+</body>
+</html>

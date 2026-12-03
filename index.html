@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leah Portfolio</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#131313',
+                        cardBg: '#141414',
+                        accentSpark: '#FF4D4D',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body id="top" class="bg-darkBg text-zinc-100 antialiased selection:bg-accentSpark selection:text-white">
+
+    <nav class="sticky top-0 z-50 bg-darkBg/80 backdrop-blur-md border-b border-zinc-900 px-6 py-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="text-xl font-bold tracking-tight flex items-center gap-2">
+                <span class="w-3 h-3 bg-accentSpark rounded-full animate-pulse"></span>
+                LEAH MARIE SANCHEZ
+            </div>
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
+                <a href="#top" data-section="top" class="nav-link hover:text-white transition">Home</a>
+                <a href="#expertise" data-section="expertise" class="nav-link hover:text-white transition">Expertise</a>
+                <a href="#projects" data-section="projects" class="nav-link hover:text-white transition">Projects</a>
+                <a href="#ojt" data-section="ojt" class="nav-link hover:text-white transition">OJT Experience</a>
+                <a href="#about" data-section="about" class="nav-link hover:text-white transition">About</a>
+            </div>
+            <a href="#" onclick="openResume()" class="text-xs uppercase tracking-wider font-bold border border-zinc-700 px-4 py-2 rounded-full hover:bg-white hover:text-black transition">Resume</a>
+            <!-- Mobile Hamburger Button -->
+            <button id="hamburger" class="md:hidden text-zinc-400 hover:text-white transition" aria-label="Toggle menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu" class="hidden md:hidden mt-4 space-y-2 pb-4">
+            <a href="#top" data-section="top" class="nav-link block px-4 py-2 text-sm text-zinc-400 hover:text-white hover:bg-zinc-900 rounded transition">Home</a>
+            <a href="#expertise" data-section="expertise" class="nav-link block px-4 py-2 text-sm text-zinc-400 hover:text-white hover:bg-zinc-900 rounded transition">Expertise</a>
+            <a href="#projects" data-section="projects" class="nav-link block px-4 py-2 text-sm text-zinc-400 hover:text-white hover:bg-zinc-900 rounded transition">Projects</a>
+            <a href="#ojt" data-section="ojt" class="nav-link block px-4 py-2 text-sm text-zinc-400 hover:text-white hover:bg-zinc-900 rounded transition">OJT Experience</a>
+            <a href="#about" data-section="about" class="nav-link block px-4 py-2 text-sm text-zinc-400 hover:text-white hover:bg-zinc-900 rounded transition">About</a>
+        </div>
+    </nav>
+
+    <script>
+        // Mobile Menu Toggle
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        hamburger.addEventListener('click', function() {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when a link is clicked
+        const mobileLinks = mobileMenu.querySelectorAll('a, button');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Active Section Highlighting
+        const sections = ['top', 'expertise', 'projects', 'ojt', 'about'];
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        function updateActiveNav() {
+            let currentSection = 'top';
+            
+            for (let section of sections) {
+                const element = document.getElementById(section);
+                if (element) {
+                    const rect = element.getBoundingClientRect();
+                    if (rect.top <= 150) {
+                        currentSection = section;
+                    }
+                }
+            }
+
+            const pageBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+            if (pageBottom) {
+                currentSection = sections[sections.length - 1];
+            }
+
+            navLinks.forEach(link => {
+                link.classList.remove('text-accentSpark', 'font-bold');
+                link.classList.add('text-zinc-400');
+                
+                if (link.getAttribute('data-section') === currentSection) {
+                    link.classList.remove('text-zinc-400');
+                    link.classList.add('text-accentSpark', 'font-bold');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateActiveNav);
+        window.addEventListener('hashchange', updateActiveNav);
+        updateActiveNav(); // Initialize on page load
+    </script>
+
+    <header class="max-w-6xl mx-auto px-6 pt-20 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6">
+            <h2 class="text-zinc-500 font-medium tracking-wide uppercase text-sm">Student</h2>
+            <h1 class="text-4xl md:text-6xl font-bold tracking-tight text-white leading-[1.1]">
+                Bringing thoughtful innovative designs with a <span class="text-transparent bg-clip-text bg-gradient-to-r from-accentSpark to-orange-400">spark of creativity</span>.
+            </h1>
+            <p class="text-zinc-400 text-lg max-w-xl leading-relaxed">
+                Hi! I'm Leah, a passionate student designer specializing in crafting intuitive user interfaces and engaging user experiences. With a keen eye for detail, I thrive on transforming complex ideas into elegant, user-friendly designs. My work is driven by a desire to create meaningful connections between users and technology, ensuring that every interaction is seamless and enjoyable.
+            </p>
+            <div class="pt-4">
+                    <p class="text-xs uppercase tracking-widest text-zinc-600 mb-3 font-semibold">Skills & Tools</p>
+                    <div class="flex flex-wrap gap-3 items-center">
+                        <span class="px-3 py-1 bg-zinc-800 rounded-full text-sm text-zinc-300">Figma</span>
+                        <span class="px-3 py-1 bg-zinc-800 rounded-full text-sm text-zinc-300">UI/UX Design</span>
+                        <span class="px-3 py-1 bg-zinc-800 rounded-full text-sm text-zinc-300">HTML/CSS</span>
+                        <span class="px-3 py-1 bg-zinc-800 rounded-full text-sm text-zinc-300">JavaScript</span>
+                        <span class="px-3 py-1 bg-zinc-800 rounded-full text-sm text-zinc-300">Prototyping</span>
+                        <span class="px-3 py-1 bg-zinc-800 rounded-full text-sm text-zinc-300">Ibis Paint</span>
+                    </div>
+                    <div class="flex flex-wrap gap-6 items-center opacity-40 grayscale contrast-200 mt-4">
+                        <a href="https://www.facebook.com/share/1Ct8pGmqse/" target="_blank" rel="noopener noreferrer" hover:text-white transition">Facebook</a>
+                        <a href="https://www.instagram.com/leasanchx?igsh=MWJpbm84OHZ2ejV2dg==" target="_blank" rel="noopener noreferrer" hover:bg-zinc-700 hover:text-white transition">Instagram</a>
+                        <a href="https://www.linkedin.com/in/leah-marie-g-sanchez-a59887412" target="_blank" rel="noopener noreferrer" hover:bg-zinc-700 hover:text-white transition">LinkedIn</a>
+                    </div>
+            </div>
+        </div>
+        <div class="lg:col-span-5 flex justify-center">
+            <div class="relative w-72 h-72 md:w-96 md:h-96 rounded-3xl bg-zinc-900 border border-zinc-800 flex items-center justify-center overflow-hidden group shadow-2xl">
+                <div class="absolute inset-0 bg-gradient-to-tr from-accentSpark/10 to-transparent opacity-50"></div>
+                <img src="pic.png" alt="Profile visual" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </div>
+        </div>
+    </header>
+
+    <section id="expertise" class="max-w-6xl mx-auto px-6 py-20 border-t border-zinc-900 scroll-mt-24">
+        <div class="mb-12 max-w-2xl">
+            <p class="text-xs uppercase tracking-widest text-zinc-500 mb-3">My Skills</p>
+            <h3 class="text-4xl font-bold text-white tracking-tight">My Expertise</h3>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div class="group bg-zinc-950/90 border border-zinc-800 rounded-[2rem] p-8 shadow-[0_20px_60px_-18px_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:border-accentSpark">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-3xl bg-zinc-900 border border-zinc-800 mb-6 text-accentSpark text-xl shadow-[0_10px_30px_-15px_rgba(255,77,77,0.45)]">1</div>
+                <h4 class="text-xl font-semibold text-white mb-3">UI & UX Design</h4>
+                <p class="text-sm text-zinc-400 leading-relaxed">Designing intuitive digital experiences from scratch. I create clean, functional, and aesthetically striking interfaces optimized for both mobile apps and responsive websites.</p>
+            </div>
+            <div class="group bg-zinc-950/90 border border-zinc-800 rounded-[2rem] p-8 shadow-[0_20px_60px_-18px_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:border-accentSpark">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-3xl bg-zinc-900 border border-zinc-800 mb-6 text-sky-400 text-xl shadow-[0_10px_30px_-15px_rgba(56,189,248,0.35)]">2</div>
+                <h4 class="text-xl font-semibold text-white mb-3">Game Assets</h4>
+                <p class="text-sm text-zinc-400 leading-relaxed">Creating game-ready character assets and illustrations. I design expressive characters and visual elements for game development and interactive storytelling.</p>
+            </div>
+            <div class="group bg-zinc-950/90 border border-zinc-800 rounded-[2rem] p-8 shadow-[0_20px_60px_-18px_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:border-accentSpark">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-3xl bg-zinc-900 border border-zinc-800 mb-6 text-emerald-400 text-xl shadow-[0_10px_30px_-15px_rgba(16,185,129,0.35)]">3</div>
+                <h4 class="text-xl font-semibold text-white mb-3">Interactive Prototyping</h4>
+                <p class="text-sm text-zinc-400 leading-relaxed">Bringing static ideas to life in Figma. I build high-fidelity interactive prototypes with advanced animations to simulate the final product before development.</p>
+            </div>
+            <div class="group bg-zinc-950/90 border border-zinc-800 rounded-[2rem] p-8 shadow-[0_20px_60px_-18px_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:border-accentSpark">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-3xl bg-zinc-900 border border-zinc-800 mb-6 text-sky-300 text-xl shadow-[0_10px_30px_-15px_rgba(56,189,248,0.35)]">4</div>
+                <h4 class="text-xl font-semibold text-white mb-3">Front-End Development</h4>
+                <p class="text-sm text-zinc-400 leading-relaxed">Coding designs into functional reality. I build responsive, pixel-perfect front-end layouts that seamlessly bridge the gap between Figma concepts and the web.</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function openResume() {
+            const modal = document.getElementById('resumeModal');
+            if (!modal) {
+                window.open('CV-Sanchez.pdf', '_blank');
+            }
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeResumeModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const modal = document.getElementById('resumeModal');
+            if (!modal) return;
+
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+
+    <section id="projects" class="max-w-6xl mx-auto px-6 py-20 border-t border-zinc-900 scroll-mt-24">
+        <div class="mb-12 max-w-2xl">
+            <p class="text-xs uppercase tracking-widest text-zinc-500 mb-3">My Work</p>
+            <h3 class="text-4xl font-bold text-white tracking-tight">Projects</h3>
+            <p class="text-zinc-400 mt-4 max-w-3xl leading-relaxed">A gallery of my ongoing development projects and creative designs.<br> Check back soon for new builds!</p>
+        </div>
+
+        <div class="bg-zinc-950/90 border border-zinc-800 rounded-[2rem] p-8 shadow-[0_20px_60px_-18px_rgba(0,0,0,0.6)]">
+            <p class="text-xs uppercase tracking-widest text-zinc-500 mb-4">Digital Illustrations</p>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div class="overflow-hidden rounded-[2rem] border border-zinc-800 bg-zinc-900 aspect-square">
+                    <button type="button" onclick="openAssetsModal('Dodong.png', 'Digital illustration 1')" class="w-full h-full">
+                        <img src="Dodong.png" alt="Digital illustration 1" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎨'" />
+                    </button>
+                </div>
+                <div class="overflow-hidden rounded-[2rem] border border-zinc-800 bg-zinc-900 aspect-square">
+                    <button type="button" onclick="openAssetsModal('Duday.png', 'Digital illustration 2')" class="w-full h-full">
+                        <img src="Duday.png" alt="Digital illustration 2" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎨'" />
+                    </button>
+                </div>
+                <div class="overflow-hidden rounded-[2rem] border border-zinc-800 bg-zinc-900 aspect-square">
+                    <button type="button" onclick="openAssetsModal('Pink.png', 'Digital illustration 3')" class="w-full h-full">
+                        <img src="Pink.png" alt="Digital illustration 3" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎨'" />
+                    </button>
+                </div>
+                <div class="overflow-hidden rounded-[2rem] border border-zinc-800 bg-zinc-900 aspect-square">
+                    <button type="button" onclick="openAssetsModal('Rock.png', 'Digital illustration 4')" class="w-full h-full">
+                        <img src="Rock.png" alt="Digital illustration 4" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎨'" />
+                    </button>
+                </div>
+            </div>
+            <div class="mt-8 flex justify-center">
+                <button onclick="openAssetsModal()" class="inline-flex items-center justify-center rounded-full bg-white text-black px-8 py-3 text-sm font-bold uppercase tracking-widest hover:bg-zinc-200 transition">Show More Artworks</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+            <div class="bg-zinc-950/90 border border-zinc-800 rounded-[2rem] p-6 shadow-[0_20px_60px_-18px_rgba(0,0,0,0.6)]">
+                <p class="text-xs uppercase tracking-widest text-zinc-500 mb-3">Capstone Project</p>
+                <h4 class="text-2xl font-semibold text-white mb-4">Mobile App Layout</h4>
+                <p class="text-sm text-zinc-400 leading-relaxed mb-6">An on-going mobile UI layout for our capstone project. Tap the preview or button to open the Figma design.</p>
+                <a href="https://www.figma.com/design/5KBQRrAygqt8WGe5R5t8iz/Capstone-Layout?node-id=111-1199&t=1ynbctCKqTcUHs6X-1" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-[2rem] border border-zinc-800 bg-zinc-900 aspect-[3/4] mb-6 max-w-[20rem] mx-auto">
+                    <img src="hirenfix.jpg" alt="Capstone app front image" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'flex h-full items-center justify-center text-4xl\'>📱</div>'" />
+                </a>
+                <div class="text-center">
+                    <a href="https://www.figma.com/design/5KBQRrAygqt8WGe5R5t8iz/Capstone-Layout?node-id=111-1199&t=1ynbctCKqTcUHs6X-1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-full bg-white text-black px-7 py-2.5 text-sm font-bold uppercase tracking-widest hover:bg-zinc-200 transition">View Figma Layout</a>
+                </div>
+            </div>
+            <div class="bg-zinc-950/90 border border-zinc-800 rounded-[2rem] p-6 shadow-[0_20px_60px_-18px_rgba(0,0,0,0.6)]">
+                <p class="text-xs uppercase tracking-widest text-zinc-500 mb-3">First-Year Project</p>
+                <h4 class="text-2xl font-semibold text-white mb-4">Comsigns Layout</h4>
+                <p class="text-sm text-zinc-400 leading-relaxed mb-6">Our first-year college layout and working prototype. Click the preview or button to open the Figma design.</p>
+                <a href="https://www.figma.com/design/0dZ9MO5cHzyrLmsAKvuKpp/HCI?node-id=0-1&t=4uRQWlQAqRyifGNr-1" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-[2rem] border border-zinc-800 bg-zinc-900 aspect-[3/4] mb-6 max-w-[20rem] mx-auto">
+                    <img src="comsigns.png" alt="Comsigns app front image" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'flex h-full items-center justify-center text-4xl\'>📱</div>'" />
+                </a>
+                <div class="text-center">
+                    <a href="https://www.figma.com/design/0dZ9MO5cHzyrLmsAKvuKpp/HCI?node-id=0-1&t=4uRQWlQAqRyifGNr-1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-full bg-white text-black px-7 py-2.5 text-sm font-bold uppercase tracking-widest hover:bg-zinc-200 transition">View Figma Layout</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-zinc-950/90 border border-zinc-800 rounded-[2rem] p-6 shadow-[0_20px_60px_-18px_rgba(0,0,0,0.6)] mt-8">
+            <p class="text-xs uppercase tracking-widest text-zinc-500 mb-3">Additional Project</p>
+            <h4 class="text-2xl font-semibold text-white mb-4">Coffee Flight</h4>
+            <p class="text-sm text-zinc-400 leading-relaxed mb-6">A desktop/mobile coffee shop prototype from the Coffee Flight project. Click the preview to open the live layout.</p>
+            <a href="project practice v1/project practice v1/index.html" target="_blank" rel="noopener noreferrer" class="block mx-auto overflow-hidden rounded-[1rem] aspect-video mb-2 max-w-[700rem]">
+                <img src="coffeeflight.png" alt="Coffee Flight front image" class="w-full h-full object-contain bg-zinc-950" onerror="this.parentElement.innerHTML='<div class=\'flex h-full items-center justify-center text-4xl\'>☕</div>'" />
+            </a>
+            <div class="text-center">
+                <a href="project practice v1/project practice v1/index.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-full bg-white text-black px-7 py-2.5 text-sm font-bold uppercase tracking-widest hover:bg-zinc-200 transition">Open Project</a>
+            </div>
+        </div>
+
+        <!-- Assets Modal Gallery -->
+        <div id="assetsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4" onclick="closeAssetsModal(event)">
+            <div class="bg-cardBg border border-zinc-800 rounded-[2rem] max-w-4xl w-full max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+                <div class="sticky top-0 bg-cardBg border-b border-zinc-800 p-6 flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-white">My Game Assets & Art</h3>
+                    <button onclick="closeAssetsModal()" class="text-zinc-400 hover:text-white text-2xl">&times;</button>
+                </div>
+                <div id="selectedAssetPreview" class="hidden border-b border-zinc-800 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <p class="text-xs uppercase tracking-widest text-zinc-500">Selected Preview</p>
+                        <button type="button" onclick="openAssetsModal()" class="text-xs uppercase tracking-widest text-zinc-400 hover:text-white transition">Back to gallery</button>
+                    </div>
+                    <div class="overflow-hidden rounded-[2rem] bg-zinc-900 h-72 sm:h-80">
+                        <img id="assetsModalPreview" src="" alt="Selected artwork" class="w-full h-full object-contain" />
+                    </div>
+                </div>
+                <div id="assetsModalGallery" class="p-6 grid grid-cols-3 sm:grid-cols-3 gap-4">
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Trunk.png" alt="Game element 6" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎮'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Haunted.png" alt="Game element 6" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎮'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Pink.png" alt="Character asset 1" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='👤'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Potion.png" alt="Character asset 2" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎭'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Rock.png" alt="UI asset 3" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎨'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Totoy.png" alt="Icon asset 4" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='⭐'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Modern.png" alt="Character design 5" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🧑'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Orange.png" alt="Game element 6" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎮'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Modern2.png" alt="Character asset 1" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='👤'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Lily.png" alt="Character asset 2" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎭'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Hut2.png" alt="UI asset 3" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎨'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Green.png" alt="Icon asset 4" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='⭐'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Duday.png" alt="Character design 5" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🧑'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Hut.png" alt="Game element 6" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎮'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Dodong.png" alt="Character asset 1" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='👤'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Neneng.png" alt="Character asset 2" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎭'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Blue.png" alt="UI asset 3" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎨'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Dim Bg.jpg" alt="Icon asset 4" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='⭐'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Church.png" alt="Character design 5" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🧑'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Bg.jpg" alt="Game element 6" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎮'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="Back Card.png" alt="Character asset 1" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='👤'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="1.png" alt="Character asset 2" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎭'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="3.png" alt="UI asset 3" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎨'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="4.png" alt="Icon asset 4" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='⭐'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="5.png" alt="Character design 5" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🧑'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="6.png" alt="Game element 6" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎮'" />
+                    </div>
+                    <div class="aspect-square bg-zinc-800 rounded-lg overflow-hidden border border-zinc-700 flex items-center justify-center text-4xl hover:border-accentSpark transition">
+                        <img src="2.png" alt="Game element 6" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🎮'" />
+                    </div>
+                </div>
+                <div class="border-t border-zinc-800 p-6">
+                    <p class="text-sm text-zinc-400">All assets are created using Ibis Paint for game development and interactive projects.</p>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function openAssetsModal(imageSrc, imageAlt) {
+                const modal = document.getElementById('assetsModal');
+                const preview = document.getElementById('selectedAssetPreview');
+                const previewImage = document.getElementById('assetsModalPreview');
+                const gallery = document.getElementById('assetsModalGallery');
+
+                if (imageSrc) {
+                    previewImage.src = imageSrc;
+                    previewImage.alt = imageAlt || 'Selected artwork';
+                    preview.classList.remove('hidden');
+                    gallery.classList.add('hidden');
+                } else {
+                    previewImage.src = '';
+                    previewImage.alt = 'Selected artwork';
+                    preview.classList.add('hidden');
+                    gallery.classList.remove('hidden');
+                }
+
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const gallery = document.getElementById('assetsModalGallery');
+
+                if (gallery) {
+                    gallery.addEventListener('click', function (event) {
+                        const target = event.target;
+                        if (target.tagName !== 'IMG') return;
+
+                        openAssetsModal(target.src, target.alt || 'Selected artwork');
+                    });
+                }
+            });
+
+            function closeAssetsModal(event) {
+                if (event && event.target.id !== 'assetsModal') return;
+                const preview = document.getElementById('selectedAssetPreview');
+                const gallery = document.getElementById('assetsModalGallery');
+
+                if (!preview.classList.contains('hidden') && gallery.classList.contains('hidden')) {
+                    preview.classList.add('hidden');
+                    gallery.classList.remove('hidden');
+                    return;
+                }
+
+                document.getElementById('assetsModal').classList.add('hidden');
+                preview.classList.add('hidden');
+                gallery.classList.remove('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        </script>
+    </section>
+
+    <section id="ojt" class="max-w-6xl mx-auto px-6 py-20 border-t border-zinc-900 scroll-mt-24">
+        <div class="mb-12 max-w-2xl">
+            <p class="text-xs uppercase tracking-widest text-zinc-500 mb-3">My Training</p>
+            <h3 class="text-4xl font-bold text-white tracking-tight">OJT Experience</h3>
+            <p class="text-zinc-400 mt-4 leading-relaxed">A compilation of my on-the-job training activities, outputs, and key learnings.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_16rem] gap-8 items-center mb-10">
+            <p class="text-zinc-400 leading-relaxed">
+                During my OJT at <strong class="text-zinc-200">Racitelcom</strong>, I was assigned to different tasks that helped me gain practical experience in both technical and administrative work. I assisted in handling subscriber concerns, configuring modems and telephone connections, checking optical signal readings through the OLT, and troubleshooting computers and network-related issues. I also participated in field activities such as modem installation, network mapping using Google Earth, and assisting technicians. Aside from these, I worked on monitoring electrical loads, recording data using Excel, organizing company records, and updating subscriber information. I was also given opportunities to work on website development using React.js and an internal system using Laravel and PostgreSQL. Overall, my OJT helped me improve my technical skills, problem-solving abilities, and understanding of actual ISP operations.
+            </p>
+            <a href="https://www.racitelcom.com/" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center gap-3 rounded-[2rem] border border-zinc-800 bg-white p-5 transition hover:border-accentSpark" aria-label="Visit the Racitelcom website">
+                <img src="racitelcom-logo.png" alt="Racitelcom company logo" class="w-full max-w-[12rem] rounded-xl object-contain" />
+                <span class="text-sm font-semibold text-zinc-800 group-hover:text-accentSpark transition">Visit Racitelcom website ↗</span>
+            </a>
+        </div>
+        <article class="bg-zinc-950/90 border border-zinc-800 rounded-[2rem] p-8 shadow-[0_20px_60px_-18px_rgba(0,0,0,0.6)]">
+            <p class="text-xs uppercase tracking-widest text-accentSpark mb-3">OJT Project</p>
+            <h4 class="text-2xl font-semibold text-white mb-4">Technical Troubleshooting Decision Tree</h4>
+            <p class="text-sm text-zinc-400 leading-relaxed mb-6">A troubleshooting guide management tool for organizing technical issues by category, searching guides, and finding saved subscriber cases.</p>
+            <div class="flex flex-wrap gap-3">
+                <button type="button" onclick="openOjtProject('../Decision%20Tree/Decision%20Tree/Admin-CS.html', 'Decision Tree Admin Tool')" class="inline-flex items-center justify-center rounded-full bg-white text-black px-7 py-2.5 text-sm font-bold uppercase tracking-widest hover:bg-zinc-200 transition">Open Troubleshooting Guide</button>
+            </div>
+        </article>
+        <article class="bg-zinc-950/90 border border-zinc-800 rounded-[2rem] p-8 shadow-[0_20px_60px_-18px_rgba(0,0,0,0.6)] mt-8">
+            <p class="text-xs uppercase tracking-widest text-accentSpark mb-3">OJT Project</p>
+            <h4 class="text-2xl font-semibold text-white mb-4">Jewelry Design</h4>
+            <p class="text-sm text-zinc-400 leading-relaxed mb-6">A jewelry shopping experience featuring a product catalog, favorites, a personal collection, and member features.</p>
+            <button type="button" onclick="openOjtProject('jewelry-design/index.html', 'Jewelry Design')" class="inline-flex items-center justify-center rounded-full bg-white text-black px-7 py-2.5 text-sm font-bold uppercase tracking-widest hover:bg-zinc-200 transition">Open Jewelry Design</button>
+        </article>
+        <div id="ojtProjectModal" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm p-3 sm:p-6" onclick="closeOjtProject(event)">
+            <div class="mx-auto flex h-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-950 shadow-2xl" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between gap-4 border-b border-zinc-800 px-5 py-3">
+                    <h4 id="ojtProjectTitle" class="text-sm font-semibold text-white">OJT Project</h4>
+                    <button type="button" onclick="closeOjtProject()" class="rounded-full px-3 py-1 text-xl text-zinc-300 hover:bg-zinc-800 hover:text-white transition" aria-label="Close project">&times;</button>
+                </div>
+                <div class="relative min-h-0 flex-1 bg-zinc-950">
+                    <iframe id="ojtProjectFrame" title="OJT project preview" class="invisible absolute inset-0 h-full w-full border-0" src="about:blank"></iframe>
+                    <div id="ojtProjectLoading" class="absolute inset-0 flex items-center justify-center text-sm text-zinc-400" role="status">Loading project...</div>
+                </div>
+            </div>
+        </div>
+        <script>
+            function openOjtProject(path, title) {
+                const modal = document.getElementById('ojtProjectModal');
+                const frame = document.getElementById('ojtProjectFrame');
+                const loading = document.getElementById('ojtProjectLoading');
+                document.getElementById('ojtProjectTitle').textContent = title;
+                frame.classList.add('invisible');
+                loading.classList.remove('hidden');
+                frame.onload = function () {
+                    frame.classList.remove('invisible');
+                    loading.classList.add('hidden');
+                };
+                frame.src = path;
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeOjtProject(event) {
+                if (event && event.target !== event.currentTarget) return;
+                const modal = document.getElementById('ojtProjectModal');
+                modal.classList.add('hidden');
+                const frame = document.getElementById('ojtProjectFrame');
+                frame.src = 'about:blank';
+                frame.classList.add('invisible');
+                document.getElementById('ojtProjectLoading').classList.remove('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        </script>
+    </section>
+
+    <section id="about" class="max-w-6xl mx-auto px-6 py-20 border-t border-zinc-900 scroll-mt-24">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="space-y-10">
+                <div class="max-w-2xl">
+                    <p class="text-xs uppercase tracking-widest text-zinc-500 mb-3 font-semibold">Myself</p>
+                    <h3 class="text-4xl font-bold text-white tracking-tight">About Me</h3>
+                </div>
+                <div class="flex justify-center md:justify-start">
+                    <div class="relative w-full max-w-[28rem]">
+                        <div class="absolute -left-12 top-0 w-72 h-72 rounded-[2.5rem] bg-violet-500/25 blur-2xl"></div>
+                        <div class="absolute -left-4 top-16 w-64 h-64 rounded-[4rem] bg-violet-500/30 rotate-12"></div>
+                        <div class="relative overflow-hidden rounded-[3rem] border border-zinc-800 shadow-[0_40px_100px_-35px_rgba(79,70,229,0.35)]">
+                            <img src="aboutme.jpg" alt="Leah Marie Sanchez" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-6 text-center md:text-left">
+                <div>
+                    <blockquote>
+                        <p class="text-xl text-zinc-300 font-bold leading-relaxed">
+                            Leah Marie Sanchez
+                        </p>
+                        <p class="text-lg text-zinc-300 font-light leading-relaxed">
+                            Bachelor of Science in Information Technology (BSIT)
+                        </p>
+                    </blockquote>
+                </div>
+                    <p class="text-zinc-400 text-sm leading-relaxed max-w-xl mx-auto md:mx-0">
+                        I am an IT student who loves UI/UX design and making game art. I have experience designing simple mobile layouts, creating game visuals, and coding clean web pages. I am ready to use my technical and creative skills to help your team build great digital projects.<br><br>For more informations, please download my Resume.
+                    </p>
+                    <div class="pt-4 border-t border-zinc-800">
+                        <p class="text-xs uppercase tracking-widest text-zinc-600 mb-3 font-semibold">Contacts:</p>
+                        <p class="text-zinc-400 text-sm">Phone: <span class="text-zinc-300">09624148018</span></p>
+                        <p class="text-zinc-400 text-sm">Email: <a href="mailto:leahsanchez502@gmail.com" class="text-zinc-300 hover:text-accentSpark transition">leahsanchez502@gmail.com</a></p>
+                    </div>
+            </div>
+        </div>
+        <footer class="bg-cardBg border-t border-zinc-900 px-6 py-12 text-xs text-zinc-500 mt-12">
+            <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-6">
+                <div>
+                <p>&copy; 2026 Leah's Portfolio School Purposes.</p>
+                <p class="text-zinc-700 mt-1">Designed for educational purposes.</p>
+            </div>
+            <div class="flex flex-wrap gap-3 text-zinc-400 items-center">
+                <a id="facebook-link" href="https://www.facebook.com/share/1Ct8pGmqse/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-zinc-800 hover:border-accentSpark hover:text-white transition cursor-pointer" aria-label="Facebook">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="opacity-90">
+                        <path d="M22 12a10 10 0 10-11.5 9.9v-7H8.9v-2.9h1.6V9.1c0-1.6 1-2.5 2.4-2.5.7 0 1.4.1 1.4.1v1.6h-.8c-.8 0-1 .5-1 1v1.3h1.7l-.3 2.9h-1.4v7A10 10 0 0022 12z" />
+                    </svg>
+                    Facebook
+                </a>
+                <a id="instagram-link" href="https://www.instagram.com/leasanchx?igsh=MWJpbm84OHZ2ejV2dg==" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-zinc-800 hover:border-accentSpark hover:text-white transition cursor-pointer" aria-label="Instagram">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-90">
+                        <rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"></path>
+                        <path d="M17.5 6.5h.01"></path>
+                    </svg>
+                    Instagram
+                </a>
+                <a id="LinkedIn-link" href="https://www.linkedin.com/in/leah-marie-g-sanchez-a59887412" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-zinc-800 hover:border-accentSpark hover:text-white transition cursor-pointer" aria-label="LinkedIn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-90">
+                        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                            <rect x="2" y="9" width="4" height="12"></rect>
+                        <circle cx="4" cy="4" r="2"></circle>
+                    </svg>
+                    LinkedIn
+
+                </a>
+            </div>
+        </div>
+    </footer>
+    </section>
+
+        <div id="resumeModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeResumeModal(event)"></div>
+        <div class="relative mx-auto mt-16 max-w-3xl rounded-[2rem] border border-zinc-800 bg-zinc-950 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.8)] overflow-hidden">
+            <button onclick="closeResumeModal()" class="absolute right-5 top-1 z-20 inline-flex items-center justify-center text-xl text-zinc-300 hover:text-white transition">&times;</button>
+            <div class="p-8 sm:p-10">
+                <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="space-y-4">
+                        <p class="text-xs uppercase tracking-widest text-zinc-500">Resume Download</p>
+                        <h2 class="text-3xl font-bold text-white">Download my resume</h2>
+                        <p class="text-sm leading-relaxed text-zinc-400">Get the full PDF version of my CV now. Click the button below to download it instantly.</p>
+                    </div>
+                    <div class="flex items-center justify-center rounded-[2rem] border border-zinc-800 bg-zinc-900 p-5">
+                        <div class="flex h-20 w-20 items-center justify-center rounded-3xl bg-accentSpark/10 text-accentSpark text-4xl">📄</div>
+                    </div>
+                </div>
+                <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-end">
+                    <a href="CV-Sanchez.pdf" target="_blank" download class="inline-flex items-center justify-center rounded-full bg-accentSpark px-6 py-3 text-sm font-semibold uppercase tracking-widest text-white hover:bg-red-500 transition">Download PDF</a>                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
